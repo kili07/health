@@ -1,0 +1,113 @@
+/* ═══════════════════════════════════════════════════════════════
+   Tagesform: Designtokens (Richtung „Vor Sonnenaufgang", siehe CLAUDE.md)
+
+   Die eine Stelle für Farben, Schrift, Maße und Bewegung. style.css und
+   die Diagramme (über ihre Klassen) benutzen nur diese Variablen, ein
+   Theme überschreibt nur sie.
+
+   Aufbau:
+   1. Schriften (liegen in fonts/, nachgeladen wird nichts)
+   2. Themenunabhängig: Raster, Radien, Typo, Bewegung, Leisten
+   3. Dunkel (Standard)
+   4. Hell: dieselben Namen, eigene Werte
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. Schriften ───────────────────────────────────────────── */
+/* Variable Schriften, nur lateinischer Zeichensatz. SIL Open Font License,
+   Lizenztexte in licenses/. */
+@font-face{
+  font-family:"Jost"; font-style:normal; font-weight:300 700; font-display:swap;
+  src:url("fonts/jost-latin-wght-normal.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Public Sans"; font-style:normal; font-weight:300 700; font-display:swap;
+  src:url("fonts/public-sans-latin-wght-normal.woff2") format("woff2");
+}
+
+/* ── 2. Themenunabhängig ────────────────────────────────────── */
+:root{
+  /* Raster: alle Abstände in 8er-Schritten. 4 px nur als Feinabstand
+     innerhalb kleiner Bausteine. */
+  --s-half:4px; --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s6:48px;
+  --pad:20px;                    /* Seitenrand */
+
+  --r-sm:4px;                    /* Felder, Knöpfe: fast eckig wie die Enden der Ringe */
+  --r-sheet:12px;                /* oberer Rand des Sheets */
+  --r-pill:999px;                /* nur Schalter und runde Trefferflächen */
+
+  --font-ui:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-num:"Jost","Public Sans",system-ui,sans-serif;
+  --fs-hero:84px;                /* Erholung im großen Ring */
+  --fs-ring:46px;                /* Belastung und Schlaf */
+  --fs-big:40px;                 /* Kopfzahl eines Sheets */
+  --fs-goal:26px;                /* Tagesziel */
+  --fs-stat:19px;                /* Werte in Zeilen */
+  --fs-title:20px;               /* Seitentitel, Abschnitte in Jost */
+  --fs-body:15px; --fs-small:13px; --fs-label:12px;
+  --w-num:400;                   /* Zahlen leicht, die Größe trägt sie */
+
+  /* Bewegung: ease-out, Ringe und Zähler in 600 ms. Die Zähler in app.js
+     rechnen mit derselben Kurve (1 − (1 − t)³): wer eine ändert, ändert beide. */
+  --ease-out:cubic-bezier(.33,1,.68,1);
+  --t-fast:.14s; --t-mid:.22s; --t-fill:.6s;
+
+  /* Untere Leiste: deckt den sicheren Bereich (Home-Indikator) selbst mit ab */
+  --tab-h:64px;
+  --tab-safe:env(safe-area-inset-bottom, 0px);
+  --tabs:4;
+}
+
+/* ── 3. Dunkel (Standard) ───────────────────────────────────── */
+/* Gilt ohne data-theme und mit data-theme="dark". Hell setzt jedes dieser
+   Tokens neu, sonst leckt es (Regel 4). */
+:root,
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1A1623; --surface:#231E2E; --surface-2:#2B2538;   /* Himmel vor der Dämmerung, Fläche, gedrückt */
+  --line:#383146;                /* Haarlinien */
+  --line-2:#4C445D;              /* Rand von Feldern, Schalter aus */
+  --track:#302A3D;               /* Spur der Ringe und Balken */
+
+  --text:#F1ECF3; --text-2:#C2BACD; --muted:#978EA6;
+
+  /* Erstes Licht: Belastung, Knöpfe, aktiver Tab */
+  --accent:#F3DFC8; --on-accent:#1A1623;
+  --sleep:#A995E8;               /* Schlaf */
+
+  /* Zustände: niedrig, mittel, hoch. Nie allein, immer mit Wort oder Zahl. */
+  --st-low:#E27560; --st-mid:#EDBB55; --st-high:#8CD19B;
+  --st-low-soft:rgba(226,117,96,.14); --st-mid-soft:rgba(237,187,85,.13); --st-off-soft:rgba(151,142,166,.13);
+
+  --knob:#F1ECF3;                /* Knopf im Schalter */
+  --knob-on:#1A1623;             /* Knopf im eingeschalteten Schalter */
+  --scrim:rgba(11,9,16,.7);
+
+  /* Diagramme */
+  --grid:#2E283B; --ax:#978EA6;
+  --band:rgba(151,142,166,.17);  /* Normalbereich */
+  --need:#F1ECF3;                /* Sollstrich über den Schlafbalken */
+
+  /* Pulszonen 1 bis 5 (Verlauf des Morgenhimmels) und unter Zone 1 */
+  --z0:#6A6278; --z1:#4A496C; --z2:#8A79A7; --z3:#D188A4; --z4:#EDAA96; --z5:#F5E1C8;
+  /* Schlafphasen */
+  --ph-deep:#7A62D0; --ph-rem:#A995E8; --ph-light:#D6CCF4; --ph-awake:#6A6278;
+}
+
+/* ── 4. Hell ────────────────────────────────────────────────── */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F5F3F7; --surface:#FFFFFF; --surface-2:#EBE7F0;
+  --line:#DDD7E5; --line-2:#BDB4C9; --track:#E4DFEA;
+  --text:#1D1824; --text-2:#4A4356; --muted:#696177;
+  --accent:#2F2540; --on-accent:#FFFFFF;
+  --sleep:#6B4FC0;
+  --st-low:#8F2620; --st-mid:#956500; --st-high:#2B7851;
+  --st-low-soft:rgba(143,38,32,.08); --st-mid-soft:rgba(149,101,0,.10); --st-off-soft:rgba(105,97,119,.09);
+  --knob:#FFFFFF; --knob-on:#FFFFFF;
+  --scrim:rgba(29,24,36,.45);
+  --grid:#E8E4ED; --ax:#696177;
+  --band:rgba(105,97,119,.13);
+  --need:#1D1824;
+  --z0:#8F879C; --z1:#E5C7A5; --z2:#D38C7F; --z3:#AB6F8C; --z4:#6B5487; --z5:#252548;
+  --ph-deep:#43309A; --ph-rem:#7A62CC; --ph-light:#B3A3E4; --ph-awake:#8F879C;
+}

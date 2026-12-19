@@ -1,0 +1,308 @@
+/* ═══════════════════════════════════════════════════════════════
+   Tagesform: Stylesheet
+
+   Die Werte stehen in tokens.css. Hier stehen nur Bausteine, und die
+   benutzen ausschließlich Tokens. Wer eine neue Farbe braucht, legt ein
+   Token an und bedient beide Themes.
+
+   Form: Haarlinien statt Karten, gerade Enden, keine Schatten, keine
+   Verläufe.
+
+   Aufbau:
+   1. Basis
+   2. Kopfleiste, untere Leiste
+   3. Ringe, Tagesziel, Werte
+   4. Abschnitte, Zeilen
+   5. Knöpfe, Segmente, Schalter, Formulare
+   6. Sheet, Toast, Hinweise, leerer Zustand
+   7. Rechnung, Zonen, Phasen, Quellen
+   8. Diagramme
+   9. Bewegung, breitere Bildschirme
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. Basis ───────────────────────────────────────────────── */
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+html{background:var(--bg)}           /* auch beim Überscrollen die richtige Farbe */
+body{
+  background:var(--bg); color:var(--text);
+  font:400 var(--fs-body)/24px var(--font-ui); font-variant-numeric:tabular-nums;
+  padding-bottom:calc(var(--tab-h) + var(--tab-safe) + var(--s3));
+  overscroll-behavior-y:none;          /* kein Gummiband-Scrollen der Seite */
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  min-height:100vh;
+  overflow-x:hidden;                   /* Netz, kein Ersatz: die Ursache findet tools/overflow.js */
+}
+button,input,select{font:inherit; color:inherit}
+button{cursor:pointer; background:none; border:0; padding:0; text-align:inherit}
+svg{display:block}
+a{color:inherit; text-decoration-color:var(--muted); text-underline-offset:3px}
+b,strong{font-weight:600}
+.hidden{display:none !important}
+.grow{flex:1; min-width:0}
+
+/* Kennzahlen: feste Ziffernbreite, sonst zappeln die Werte beim Hochzählen */
+.num{font-family:var(--font-num); font-weight:var(--w-num); font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+.num small{font-size:.42em; margin-left:.08em; color:var(--text-2)}
+.lbl{font:400 var(--fs-small)/20px var(--font-ui); color:var(--muted)}
+
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:var(--r-sm)}
+button:focus:not(:focus-visible){outline:none}
+
+.st-high{color:var(--st-high)} .st-mid{color:var(--st-mid)} .st-low{color:var(--st-low)}
+
+/* ── 2. Kopfleiste, untere Leiste ───────────────────────────── */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s1);
+  padding:calc(env(safe-area-inset-top) + var(--s1)) var(--s1) 0 var(--pad); min-height:52px;
+}
+.topbar h1{margin:0; min-width:0; font:500 var(--fs-title)/28px var(--font-num); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sync{display:flex; align-items:center; gap:var(--s1); flex:none; min-height:44px; min-width:44px; justify-content:flex-end; padding:0 12px; color:var(--muted); font-size:var(--fs-small); line-height:20px; white-space:nowrap}
+.sync svg{width:18px; height:18px; flex:none}
+.sync.busy svg{animation:spin 1.2s linear infinite}
+.sync.err{color:var(--st-low)}
+.syncline{padding:0 var(--pad); color:var(--muted); font-size:var(--fs-small); line-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+main{padding:0 var(--pad)}
+
+.tabbar{
+  position:fixed; z-index:10; left:0; right:0; bottom:0;
+  height:calc(var(--tab-h) + var(--tab-safe)); padding-bottom:var(--tab-safe);
+  display:grid; grid-template-columns:repeat(var(--tabs),1fr); align-items:stretch;
+  background:var(--bg); border-top:1px solid var(--line);
+}
+.tabbar button{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--s-half);
+  min-width:0; min-height:44px; color:var(--muted); font:400 12px/16px var(--font-ui);
+  transition:color var(--t-fast);
+}
+.tabbar button svg{width:24px; height:24px}
+.tabbar button.on{color:var(--accent); font-weight:600}
+
+/* ── 3. Ringe, Tagesziel, Werte ─────────────────────────────── */
+.ring{position:relative; display:block}
+.ring-svg{width:100%; height:100%; overflow:visible; --rc:var(--muted)}
+.ring-svg.r-high{--rc:var(--st-high)} .ring-svg.r-mid{--rc:var(--st-mid)} .ring-svg.r-low{--rc:var(--st-low)}
+.ring-svg.r-load{--rc:var(--accent)} .ring-svg.r-sleep{--rc:var(--sleep)}
+.ring-track,.ring-fill,.ring-goal,.ring-mask{fill:none}
+.ring-track{stroke:var(--track)}
+.ring-fill{stroke:var(--rc)}
+.ring-goal{stroke:var(--muted)}
+.ring-goal.st-high{stroke:var(--st-high)} .ring-goal.st-mid{stroke:var(--st-mid)} .ring-goal.st-low{stroke:var(--st-low)}
+.ring-svg mask{mask-type:alpha}        /* nur die Deckkraft zählt, die Farbe ist egal */
+.ring-mask{stroke:var(--text)}
+.ring-in{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:var(--s-half)}
+.ring-in .num{line-height:1}
+.ring-in .cap{font-size:var(--fs-small); line-height:18px; color:var(--text-2)}
+.ring-in .cap b{font-weight:600}
+.ring-in .sub{font-size:var(--fs-label); line-height:16px; color:var(--muted)}
+.ring.big{width:224px; height:224px}
+.ring.big .num{font-size:var(--fs-hero)}
+.ring.big .num.word{font-size:var(--fs-title); line-height:26px; letter-spacing:0; max-width:150px}
+.ring.mid{width:160px; height:160px}
+.ring.mid .num{font-size:var(--fs-ring)}
+.na{color:var(--muted)}
+
+.day{display:flex; align-items:center; justify-content:space-between; margin:var(--s2) calc(-1 * var(--s1)) 0}
+.day-nav{width:44px; height:88px; display:grid; place-items:center; flex:none; color:var(--muted)}
+.day-nav svg{width:22px; height:22px}
+.day-nav[disabled]{opacity:.25; pointer-events:none}
+.two{display:flex; justify-content:space-between; margin-top:14px}
+
+.goal{display:flex; justify-content:space-between; align-items:center; gap:var(--s2); width:100%; min-height:72px; margin-top:var(--s2); padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+.goal .num{font-size:var(--fs-goal); line-height:32px; white-space:nowrap}
+.goal .sub{display:block; color:var(--muted); font-size:var(--fs-small); line-height:18px}
+
+/* Name, Wert, Vergleich: drei Spalten, jede rechtsbündig in sich */
+.vals{margin-top:var(--s-half)}
+.vrow{display:grid; grid-template-columns:minmax(0,1fr) auto 104px; align-items:baseline; gap:var(--s1); width:100%; min-height:44px; padding:10px 0}
+.vrow .num{font-size:var(--fs-stat); line-height:24px; text-align:right}
+.vrow .base{color:var(--muted); font-size:var(--fs-small); text-align:right; white-space:nowrap}
+
+/* ── 4. Abschnitte, Zeilen ──────────────────────────────────── */
+.sec-h{display:flex; align-items:baseline; justify-content:space-between; gap:var(--s2); margin:var(--s4) 0 var(--s1); font:500 17px/24px var(--font-num)}
+.sec-h .num{font-size:17px}
+.sec-h .end{font:400 var(--fs-small)/20px var(--font-ui); color:var(--muted); white-space:nowrap}
+.view > .sec-h:first-child{margin-top:var(--s2)}
+.note{color:var(--text-2); font-size:var(--fs-small); line-height:20px; margin:var(--s1) 0 0}
+.note.q{color:var(--muted)}
+
+.rows{border-top:1px solid var(--line)}
+.row{display:flex; align-items:center; gap:12px; min-height:56px; padding:10px 0; width:100%; text-align:left; border-bottom:1px solid var(--line)}
+.row .grow > *{display:block}
+.row .t{line-height:20px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.row .sub{color:var(--muted); font-size:var(--fs-small); line-height:18px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.row .sub.wrap{white-space:normal}
+.row .end{flex:none; text-align:right; white-space:nowrap; color:var(--text-2)}
+.row .end.num{font-size:var(--fs-stat); color:var(--text)}
+.row .sub.err{color:var(--st-low)}
+button.row:active,.vrow:active,.goal:active{background:var(--surface)}
+svg.chev{width:16px; height:16px; color:var(--muted); flex:none}
+
+/* ── 5. Knöpfe, Segmente, Schalter, Formulare ───────────────── */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:48px; padding:0 var(--s3); border-radius:var(--r-sm);
+  color:var(--text); font-weight:600; line-height:20px; text-align:center;
+  border:1px solid var(--line-2); transition:background var(--t-fast);
+}
+.btn:active{background:var(--surface-2)}
+.btn-primary{background:var(--accent); color:var(--on-accent); border-color:transparent}
+.btn-primary:active{background:var(--accent); opacity:.85}
+.btn-danger{color:var(--st-low); border-color:var(--st-low)}
+.btn-block{display:flex; width:100%}
+.btn-block + .btn-block{margin-top:var(--s1)}
+.btn[disabled]{opacity:.45; pointer-events:none}
+.link{color:var(--accent); font-weight:600; min-height:44px; padding:0 var(--s-half)}
+
+/* Auswahl: Text mit Strich darunter statt einer Pille */
+.seg{display:flex; border-bottom:1px solid var(--line); margin:0 0 var(--s2)}
+.seg button{flex:1; min-width:0; min-height:44px; padding:0 var(--s-half); text-align:center; color:var(--muted); white-space:nowrap; border-bottom:2px solid transparent; margin-bottom:-1px}
+.seg button.on{color:var(--text); font-weight:600; border-bottom-color:var(--accent)}
+
+.switch{flex:none; width:48px; height:28px; border-radius:var(--r-pill); background:var(--line-2); position:relative; transition:background var(--t-fast)}
+.switch::before{content:""; position:absolute; inset:-8px 0}      /* Trefferfläche 44 px */
+.switch::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:var(--knob); transition:transform var(--t-mid) var(--ease-out)}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{transform:translateX(20px); background:var(--knob-on)}
+
+/* Um Knopfgruppen .lbl statt label (Regel 13). */
+label{display:block; margin-bottom:var(--s2); font:400 var(--fs-small)/20px var(--font-ui); color:var(--text-2)}
+input[type="text"],input[type="password"],input[type="url"]{
+  display:block; width:100%; min-height:48px; margin-top:var(--s-half); padding:11px 12px; border-radius:var(--r-sm);
+  background:var(--surface); border:1px solid var(--line-2); color:var(--text);
+  font:400 16px/24px var(--font-ui);      /* 16 px: sonst zoomt iOS beim Antippen */
+}
+input::placeholder{color:var(--muted)}
+input:focus{outline:none; border-color:var(--accent)}
+
+/* ── 6. Sheet, Toast, Hinweise, leerer Zustand ──────────────── */
+.scrim{position:fixed; inset:0; z-index:39; background:var(--scrim); animation:fade var(--t-mid) var(--ease-out)}
+.sheet{
+  position:fixed; z-index:40; left:0; right:0; bottom:0; max-height:92vh; max-height:92dvh;
+  display:flex; flex-direction:column;
+  background:var(--bg); border-radius:var(--r-sheet) var(--r-sheet) 0 0;
+  border-top:1px solid var(--line-2); padding-bottom:env(safe-area-inset-bottom, 0px);
+  animation:rise var(--t-mid) var(--ease-out);
+}
+.sheet-grip{width:36px; height:3px; background:var(--line-2); margin:var(--s1) auto 0; flex:none}
+.sheet-head{display:flex; align-items:center; gap:var(--s1); padding:0 var(--s2); border-bottom:1px solid var(--line); flex:none; min-height:52px}
+.sheet-head strong{flex:1; min-width:0; text-align:center; font:500 17px/24px var(--font-num); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sheet-head .link{min-width:84px; font-weight:400}
+.sheet-head .link:first-child{text-align:left}
+.sheet-head .link:last-child{text-align:right; font-weight:600}
+.sheet-head .link.hidden{display:block !important; visibility:hidden}   /* Titel bleibt in der Mitte */
+.sheet-body{overflow-y:auto; padding:var(--s2) var(--pad) var(--s4); overscroll-behavior:contain}
+.sheet-body > .sec-h:first-child{margin-top:0}
+.dlg-t{margin:0 0 var(--s3); color:var(--text-2); line-height:24px; white-space:pre-line}
+@keyframes rise{from{transform:translateY(32px); opacity:0}}
+@keyframes fade{from{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{
+  position:fixed; z-index:60; left:50%; transform:translateX(-50%);
+  bottom:calc(var(--tab-h) + var(--tab-safe) + var(--s2));
+  width:max-content; max-width:calc(100% - 40px); padding:12px 18px; border-radius:var(--r-sm); text-align:center;
+  background:var(--text); color:var(--bg); font-size:14px; font-weight:600; line-height:20px;
+  pointer-events:none;                    /* liegt sie über einem Knopf, bleibt er trotzdem bedienbar */
+  animation:fade var(--t-mid) var(--ease-out);
+}
+/* Ein Sheet hat seine Knöpfe unten: dann steht die Meldung oben */
+.sheet:not(.hidden) ~ .toast{bottom:auto; top:calc(env(safe-area-inset-top, 0px) + var(--s1))}
+
+/* Hinweis: getönte Fläche, der Anlass steht im Text */
+.hint{display:flex; align-items:center; gap:12px; padding:10px 12px; margin-top:var(--s2); background:var(--st-off-soft); font-size:var(--fs-small); line-height:20px; color:var(--text)}
+.hint.warn{background:var(--st-mid-soft)}
+.hint.err{background:var(--st-low-soft)}
+.hint .link{flex:none; font-size:var(--fs-small)}
+.sheet-body > .hint:first-child,.state > .hint:first-child{margin-top:0}
+.hint + .calc{margin-top:var(--s2)}
+.state{margin-bottom:var(--s3)}        /* Stand einer Quelle über ihrem Formular */
+
+.empty{padding:var(--s6) 0 var(--s3); color:var(--text-2)}
+.empty h2{margin:0 0 var(--s1); color:var(--text); font:500 26px/34px var(--font-num)}
+.empty p{margin:0 0 var(--s3); max-width:420px}
+
+/* ── 7. Rechnung, Zonen, Phasen, Quellen ────────────────────── */
+.name{margin:0; font:500 var(--fs-title)/28px var(--font-num)}
+/* Kopfzahl eines Sheets */
+.big-n{display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; margin:0 0 var(--s1); color:var(--text-2)}
+.big-n .num{font-size:var(--fs-big); line-height:48px; white-space:nowrap; color:var(--text)}
+
+/* „So wird das berechnet": Posten links, Zahl rechts, Summe unter einem Strich */
+.calc{border-top:1px solid var(--line)}
+.calc > div{display:flex; align-items:baseline; justify-content:space-between; gap:var(--s2); padding:10px 0; border-bottom:1px solid var(--line)}
+.calc span:first-child{min-width:0}
+.calc small{display:block; color:var(--muted); font-size:var(--fs-small); line-height:18px}
+.calc .num{font-size:var(--fs-stat); text-align:right; white-space:nowrap}
+.calc .sum{border-bottom:0; border-top:1px solid var(--text-2); margin-top:-1px; font-weight:600}
+.calc .sum .num{font-weight:500}
+
+.zone{display:grid; grid-template-columns:92px minmax(0,1fr) 64px; align-items:center; gap:12px; min-height:32px}
+.zone .lbl{white-space:nowrap}
+.zone .num{text-align:right; font-size:16px; white-space:nowrap}
+.zbar{display:block; height:10px; background:var(--track)}
+.zbar > i{display:block; height:100%; transform-origin:left center}
+.z0{background:var(--z0)} .z1{background:var(--z1)} .z2{background:var(--z2)} .z3{background:var(--z3)} .z4{background:var(--z4)} .z5{background:var(--z5)}
+
+.phases{display:flex; gap:2px; height:16px; margin:var(--s2) 0 var(--s1)}
+.phases i{display:block; min-width:2px}
+.p-deep{background:var(--ph-deep)} .p-rem{background:var(--ph-rem)} .p-light{background:var(--ph-light)} .p-awake{background:var(--ph-awake)}
+.legend{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--s1)}
+.legend span{display:block; font-size:var(--fs-small); line-height:18px; color:var(--text-2); white-space:nowrap}
+.legend span i{display:inline-block; width:8px; height:8px; margin-right:5px}
+.legend .num{font-size:16px; line-height:22px; color:var(--text)}
+
+/* Werte beider Quellen nebeneinander */
+.src{width:100%; border-collapse:collapse; border-top:1px solid var(--line)}
+.src th,.src td{padding:8px 0; border-bottom:1px solid var(--line); text-align:right; font-weight:400; white-space:nowrap}
+.src th{font-size:var(--fs-small); color:var(--muted)}
+.src thead th{color:var(--text); font-weight:600}
+.src th:first-child{text-align:left}
+.src td{font:var(--w-num) 16px/24px var(--font-num); font-variant-numeric:tabular-nums}
+
+.meter{height:6px; background:var(--track); margin:var(--s1) 0}
+.meter > i{display:block; height:100%; background:var(--accent); transform-origin:left center}
+
+/* ── 8. Diagramme ───────────────────────────────────────────── */
+.chart{position:relative}
+.chart svg{width:100%; height:auto; touch-action:pan-y; user-select:none; -webkit-user-select:none}
+.chart-empty{padding:var(--s3) 0; color:var(--muted); font-size:var(--fs-small)}
+.readout{display:flex; align-items:baseline; gap:var(--s1); min-height:24px; font-size:var(--fs-small); line-height:20px; color:var(--muted); white-space:nowrap; overflow:hidden}
+.readout b{color:var(--text); font:400 17px/22px var(--font-num)}
+
+/* Farbe einer Reihe als --cc am SVG */
+.chart-svg{--cc:var(--text-2)}
+.chart-svg.c-load{--cc:var(--accent)} .chart-svg.c-sleep{--cc:var(--sleep)}
+.grid{stroke:var(--grid); stroke-width:1; shape-rendering:crispEdges}
+.ax{fill:var(--ax); font:400 10px var(--font-ui); font-variant-numeric:tabular-nums}
+.band{fill:var(--band)}
+.ln-main{fill:none; stroke:var(--cc); stroke-width:2; stroke-linejoin:round}
+.dot{fill:var(--cc)}
+.bar{fill:var(--cc)}
+.bar.b-high{fill:var(--st-high)} .bar.b-mid{fill:var(--st-mid)} .bar.b-low{fill:var(--st-low)} .bar.b-open{fill-opacity:.45}
+.need{stroke:var(--need); stroke-width:1.5}
+.pt{fill:var(--cc); fill-opacity:.55}
+.cursor{stroke:var(--text-2); stroke-width:1}
+
+/* ── 9. Bewegung ────────────────────────────────────────────── */
+/* Nur beim ersten Zeichnen einer Ansicht (Klasse .anim, gesetzt von runAnims).
+   Die Werte stehen immer fertig da, die Bewegung deckt sie nur auf. */
+.anim .ring-mask{stroke-dasharray:100; animation:ring-in var(--t-fill) var(--ease-out) both}
+@keyframes ring-in{from{stroke-dashoffset:100} to{stroke-dashoffset:0}}
+.anim .zbar > i,.anim .meter > i{animation:grow-x var(--t-fill) var(--ease-out) both}
+@keyframes grow-x{from{transform:scaleX(0)}}
+.anim .chart-svg .ln-main,.anim .chart-svg .bar,.anim .chart-svg .pt,.anim .chart-svg .dot{animation:fade var(--t-fill) var(--ease-out) both}
+
+/* ── Schmale und breitere Bildschirme ───────────────────────── */
+@media(max-width:359px){ .ring.mid .num{font-size:var(--fs-big)} .readout, .row .sub{white-space:normal} }
+@media(min-width:560px){
+  main,.topbar,.syncline{max-width:520px; margin:0 auto}
+  .two{justify-content:space-evenly}
+  .tabbar{padding-left:max(0px, calc(50% - 260px)); padding-right:max(0px, calc(50% - 260px))}
+  .sheet{max-width:520px; margin:0 auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;
+    animation-iteration-count:1 !important; transition-duration:.01ms !important}
+}
